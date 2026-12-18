@@ -33,6 +33,7 @@ if (missing.length > 0) {
 }
 
 const app = express()
+app.set('trust proxy', 1)
 const PORT = process.env.PORT || 3001
 const NODE_ENV = process.env.NODE_ENV || 'development'
 const IS_PRODUCTION = NODE_ENV === 'production'
@@ -224,29 +225,45 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' })
     }
 
-    const token = jwt.sign(
-      { userId: adminUser.id, email: adminUser.email, role: adminUser.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' }
-    )
+    
+const token = jwt.sign(
+  { userId: adminUser.id, email: adminUser.email, role: adminUser.role },
+  process.env.JWT_SECRET,
+  { expiresIn: '24h' }
+)
 
-    req.session.token = token
-    req.session.user = { id: adminUser.id, email: adminUser.email, role: adminUser.role }
+// Regenerate session to prevent fixation
+req.session.regenerate((err) => {
+  if (err) {
+    console.error('Session regeneration error:', err)
+    return res.status(500).json({ error: 'Failed to create session' })
+  }
 
-    // Regenerate session to prevent fixation
-    req.session.regenerate((err) => {
-      if (err) {
-        console.error('Session regeneration error:', err)
+  req.session.token = token
+  req.session.user = {
+    id: adminUser.id,
+    email: adminUser.email,
+    role: adminUser.role
+  }
+
+  req.session.save((saveErr) => {
+    if (saveErr) {
+      console.error('Session save error:', saveErr)
+      return res.status(500).json({ error: 'Failed to save session' })
+    }
+
+    res.json({
+      success: true,
+      message: 'Login successful',
+      user: {
+        id: adminUser.id,
+        email: adminUser.email,
+        role: adminUser.role
       }
-      req.session.token = token
-      req.session.user = { id: adminUser.id, email: adminUser.email, role: adminUser.role }
-
-      res.json({
-        success: true,
-        message: 'Login successful',
-        user: { id: adminUser.id, email: adminUser.email, role: adminUser.role }
-      })
     })
+  })
+})
+
   } catch (err) {
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'Invalid input', details: err.errors })
