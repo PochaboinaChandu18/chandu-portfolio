@@ -93,7 +93,7 @@ app.use(session({
     httpOnly: true,
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
     sameSite: IS_PRODUCTION ? 'none' : 'lax', // 'none' for cross-site cookies in production
-    domain: IS_PRODUCTION ? new URL(process.env.FRONTEND_URL).hostname : undefined,
+   
   },
 }))
 
