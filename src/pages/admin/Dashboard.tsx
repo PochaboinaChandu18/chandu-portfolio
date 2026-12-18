@@ -9,7 +9,6 @@ import {
   Layers,
   Award,
   Mail,
-  Edit,
   Trash2,
   Plus,
   Save,
@@ -580,6 +579,7 @@ const EducationForm = ({ data, setData }: { data: any; setData: any }) => (
   </Card>
 )
 
+
 interface SkillCategory {
   category: string
   skills: string[]
@@ -590,7 +590,16 @@ const SkillsForm = ({ data, setData }: { data: SkillCategory[]; setData: any }) 
     <CardContent className="p-8 space-y-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-xl font-bold text-white">Technical Skills</h3>
-        <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium hover:from-blue-500 hover:to-purple-500 transition-all">
+        <button
+          type="button"
+          onClick={() => {
+            const category = window.prompt('Enter category name:')
+            if (category?.trim()) {
+              setData([...data, { category: category.trim(), skills: [] }])
+            }
+          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium"
+        >
           <Plus className="w-4 h-4" />
           <span>Add Category</span>
         </button>
@@ -603,32 +612,61 @@ const SkillsForm = ({ data, setData }: { data: SkillCategory[]; setData: any }) 
               type="text"
               value={category.category}
               onChange={(e) => {
-                const newData = [...data]
-                newData[index].category = e.target.value
+                const newData = data.map((item, i) =>
+                  i === index ? { ...item, category: e.target.value } : item
+                )
                 setData(newData)
               }}
               className="text-lg font-semibold text-white bg-transparent outline-none"
               placeholder="Category name"
             />
-            <div className="flex gap-2">
-              <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all">
-                <Edit className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setData(data.filter((_, i) => i !== index))}
-                className="p-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => setData(data.filter((_, i) => i !== index))}
+              className="p-2 rounded-lg text-gray-400 hover:text-red-400"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {category.skills.map((skill: string, skillIndex: number) => (
+
+          <div className="flex flex-wrap gap-2 mb-3">
+            {category.skills.map((skill, skillIndex) => (
               <span key={skillIndex} className="px-3 py-1 rounded-lg bg-primary-500/20 text-primary-400 text-sm">
                 {skill}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newData = data.map((item, i) =>
+                      i === index
+                        ? { ...item, skills: item.skills.filter((_, j) => j !== skillIndex) }
+                        : item
+                    )
+                    setData(newData)
+                  }}
+                  className="ml-2 text-red-400"
+                >
+                  ×
+                </button>
               </span>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const skill = window.prompt(`Add a skill to ${category.category}:`)
+              if (skill?.trim()) {
+                const newData = data.map((item, i) =>
+                  i === index ? { ...item, skills: [...item.skills, skill.trim()] } : item
+                )
+                setData(newData)
+              }
+            }}
+            className="text-sm text-blue-400 hover:text-blue-300"
+          >
+            + Add Skill
+          </button>
         </div>
       ))}
     </CardContent>
@@ -642,12 +680,48 @@ interface Project {
   features: string[]
 }
 
+
+interface Project {
+  title: string
+  description: string
+  technologies: string[]
+  features: string[]
+}
+
 const ProjectsForm = ({ data, setData }: { data: Project[]; setData: any }) => (
   <Card glass>
     <CardContent className="p-8 space-y-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-xl font-bold text-white">Projects</h3>
-        <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium hover:from-blue-500 hover:to-purple-500 transition-all">
+
+        <button
+          type="button"
+          onClick={() => {
+            const title = window.prompt('Enter project name:')
+            if (!title?.trim()) return
+
+            const description = window.prompt('Enter project description:')
+            if (!description?.trim()) return
+
+            const technologies = window.prompt('Enter technologies (comma separated):')
+            const features = window.prompt('Enter features (comma separated):')
+
+            setData([
+              ...data,
+              {
+                title: title.trim(),
+                description: description.trim(),
+                technologies: technologies
+                  ? technologies.split(',').map(item => item.trim()).filter(Boolean)
+                  : [],
+                features: features
+                  ? features.split(',').map(item => item.trim()).filter(Boolean)
+                  : []
+              }
+            ])
+          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium"
+        >
           <Plus className="w-4 h-4" />
           <span>Add Project</span>
         </button>
@@ -655,33 +729,47 @@ const ProjectsForm = ({ data, setData }: { data: Project[]; setData: any }) => (
 
       {data.map((project, index) => (
         <div key={index} className="bg-dark-800/30 rounded-xl p-6">
-          <div className="flex items justify-between mb-3">
+          <div className="flex items-center justify-between mb-3">
             <h4 className="text-lg font-medium text-white">{project.title}</h4>
-            <div className="flex gap-2">
-              <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all">
-                <Edit className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setData(data.filter((_, i) => i !== index))}
-                className="p-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => setData(data.filter((_, i) => i !== index))}
+              className="p-2 rounded-lg text-gray-400 hover:text-red-400"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
           </div>
+
           <p className="text-gray-400 text-sm mb-3">{project.description}</p>
+
           <div className="flex flex-wrap gap-2 mb-3">
-            {project.technologies.map((tech: string, techIndex: number) => (
-              <span key={techIndex} className="px-3 py-1 rounded-lg bg-purple-500/20 text-purple-400 text-xs">
+            {project.technologies.map((tech, techIndex) => (
+              <span
+                key={techIndex}
+                className="px-3 py-1 rounded-lg bg-purple-500/20 text-purple-400 text-xs"
+              >
                 {tech}
               </span>
             ))}
           </div>
+
+          <p className="text-gray-400 text-sm">
+            Features: {project.features.join(', ')}
+          </p>
         </div>
       ))}
     </CardContent>
   </Card>
 )
+
+
+interface Certification {
+  title: string
+  issuer: string
+  year: string
+}
+
 
 interface Certification {
   title: string
@@ -694,34 +782,57 @@ const CertificationsForm = ({ data, setData }: { data: Certification[]; setData:
     <CardContent className="p-8 space-y-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-xl font-bold text-white">Certifications</h3>
-        <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium hover:from-blue-500 hover:to-purple-500 transition-all">
+
+        <button
+          type="button"
+          onClick={() => {
+            const title = window.prompt('Enter certification name:')
+            if (!title?.trim()) return
+
+            const issuer = window.prompt('Enter issuing organization:')
+            if (!issuer?.trim()) return
+
+            const year = window.prompt('Enter certification year:')
+            if (!year?.trim()) return
+
+            setData([
+              ...data,
+              {
+                title: title.trim(),
+                issuer: issuer.trim(),
+                year: year.trim()
+              }
+            ])
+          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium"
+        >
           <Plus className="w-4 h-4" />
           <span>Add Certification</span>
         </button>
       </div>
 
       {data.map((cert, index) => (
-        <div key={index} className="bg-dark-800/30 rounded-xl p-4 flex items justify-between">
+        <div key={index} className="bg-dark-800/30 rounded-xl p-4 flex items-center justify-between">
           <div>
             <h4 className="text-white font-medium">{cert.title}</h4>
-            <p className="text-gray-400 text-sm">{cert.issuer} • {cert.year}</p>
+            <p className="text-gray-400 text-sm">
+              {cert.issuer} • {cert.year}
+            </p>
           </div>
-          <div className="flex gap-2">
-            <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all">
-              <Edit className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setData(data.filter((_, i) => i !== index))}
-              className="p-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => setData(data.filter((_, i) => i !== index))}
+            className="p-2 rounded-lg text-gray-400 hover:text-red-400"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
       ))}
     </CardContent>
   </Card>
 )
+
 
 const AreasOfInterestForm = ({ data }: { data: string[] }) => (
   <Card glass>
