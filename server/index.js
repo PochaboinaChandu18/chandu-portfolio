@@ -66,7 +66,20 @@ app.use(cors({
 }))
 
 app.use(express.json())
-
+// Multer configuration for resume PDF uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true)
+    } else {
+      cb(new Error('Only PDF files are allowed'), false)
+    }
+  },
+})
 // Multer configuration for profile photo uploads
 const profilePhotoUpload = multer({
   storage: multer.memoryStorage(),
