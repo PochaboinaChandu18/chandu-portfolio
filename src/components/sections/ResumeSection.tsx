@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Download, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/Card'
 
@@ -9,7 +9,7 @@ const ResumeSection = () => {
   const [resumeMeta, setResumeMeta] = useState<{ fileName: string; fileSize: number; uploadedAt: string } | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+ const [success] = useState<string | null>(null)
 
   useEffect(() => {
     loadResumeMeta()
@@ -27,35 +27,33 @@ const ResumeSection = () => {
     }
   }
 
-  const handleDownload = async () => {
-    if (!resumeMeta) return
+ const handleView = async () => {
+  if (!resumeMeta) return
 
-    setDownloading(true)
-    setError(null)
-    try {
-      const res = await fetch(`${API_BASE}/resume`)
-      if (!res.ok) {
-        const result = await res.json()
-        throw new Error(result.error || 'Download failed')
-      }
-      const blob = await res.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = resumeMeta.fileName
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
-      setSuccess('Resume downloaded successfully!')
-      setTimeout(() => setSuccess(null), 3000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to download resume')
-    } finally {
-      setDownloading(false)
+  setDownloading(true)
+  setError(null)
+
+  try {
+    const res = await fetch(`${API_BASE}/resume`)
+
+    if (!res.ok) {
+      throw new Error('Failed to open resume')
     }
-  }
 
+    const blob = await res.blob()
+    const url = window.URL.createObjectURL(blob)
+
+    window.open(url, '_blank')
+
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url)
+    }, 60000)
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Failed to open resume')
+  } finally {
+    setDownloading(false)
+  }
+}
   return (
     <section id="resume" className="relative py-24 bg-gradient-to-b from-dark-900 to-black overflow-hidden">
       {/* Background Elements */}
@@ -110,7 +108,7 @@ const ResumeSection = () => {
                       </div>
                     </div>
                     <button
-                      onClick={handleDownload}
+                     onClick={handleView}
                       disabled={downloading}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:from-blue-500 hover:to-purple-500 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-purple-500/25 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -121,8 +119,8 @@ const ResumeSection = () => {
                         </span>
                       ) : (
                         <>
-                          <Download className="w-4 h-4" />
-                          <span>Download Resume</span>
+                          <FileText className="w-4 h-4" />
+<span>View Resume</span>
                         </>
                       )}
                     </button>

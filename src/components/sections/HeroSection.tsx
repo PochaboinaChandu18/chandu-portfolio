@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Github, Linkedin, ArrowRight, Download, GraduationCap, Code, Cpu } from 'lucide-react'
+import { Github, Linkedin, ArrowRight, FileText, GraduationCap, Code, Cpu } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { usePortfolioData } from '@/lib/portfolioData.tsx'
 
@@ -92,13 +92,13 @@ const HeroSection = () => {
                 <span>View My Projects</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <Link
-                to="#resume"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/5 border border-white/10 text-white font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Resume</span>
-              </Link>
+             <Link
+  to="#resume"
+  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/5 border border-white/10 text-white font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+>
+            <FileText className="w-4 h-4" />
+  <span>View Resume</span>
+</Link>
             </motion.div>
 
             {/* Social Links */}
