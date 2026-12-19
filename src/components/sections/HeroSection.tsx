@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { Github, Linkedin, ArrowRight, FileText, GraduationCap, Code, Cpu } from 'lucide-react'
+import { Github, Linkedin, GraduationCap, Code, Cpu } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { usePortfolioData } from '@/lib/portfolioData.tsx'
 
@@ -83,28 +82,11 @@ const HeroSection = () => {
               ))}
             </motion.div>
 
-            {/* CTA Buttons */}
-            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-4">
-              <Link
-                to="#projects"
-                className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:from-blue-500 hover:to-purple-500 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-purple-500/25 transition-all duration-300"
-              >
-                <span>View My Projects</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-             <Link
-  to="#resume"
-  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/5 border border-white/10 text-white font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300"
->
-            <FileText className="w-4 h-4" />
-  <span>View Resume</span>
-</Link>
-            </motion.div>
-
+           
             {/* Social Links */}
             <motion.div variants={itemVariants} className="flex items-center justify-center lg:justify-start gap-4 pt-6">
               <a
-                href={data.profile.github}
+               href="https://github.com/PochaboinaChandu18"
                 target="_blank"
                 rel="noreferrer"
                 className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 group"
@@ -113,7 +95,7 @@ const HeroSection = () => {
                 <Github className="w-5 h-5 group-hover:scale-110 transition-transform" />
               </a>
               <a
-                href={data.profile.linkedin}
+              href="https://www.linkedin.com/in/chandu-pochaboina-30107b415"
                 target="_blank"
                 rel="noreferrer"
                 className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 group"
