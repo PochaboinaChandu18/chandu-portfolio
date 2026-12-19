@@ -142,6 +142,15 @@ const portfolioDataSchema = z.object({
     gpa: z.string(),
     coursework: z.array(z.string()),
   }),
+  educationHistory: z.array(z.object({
+  degree: z.string().min(1),
+  field: z.string().min(1),
+  institution: z.string().min(1),
+  startDate: z.string(),
+  endDate: z.string(),
+  gpa: z.string(),
+  coursework: z.array(z.string()),
+})).optional().default([]),
   skills: z.array(z.object({
     category: z.string(),
     skills: z.array(z.string()),
@@ -328,7 +337,7 @@ app.post('/api/resume', requireAuth, upload.single('resume'), async (req, res) =
       return res.status(400).json({ error: 'No file uploaded' })
     }
 
-    const { fileName, mimeType, buffer, size } = req.file
+   const { originalname: fileName, mimetype: mimeType, buffer } = req.file
     const saved = await saveResume(req.user.userId, buffer, fileName, mimeType)
 
     res.json({
