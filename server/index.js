@@ -51,6 +51,7 @@ const sessionStore = new PgSession({
 app.use(helmet({
   contentSecurityPolicy: IS_PRODUCTION ? undefined : false,
   crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
   hsts: IS_PRODUCTION ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
 }))
 
