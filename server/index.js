@@ -11,7 +11,7 @@ import pgSession from 'connect-pg-simple'
 import multer from 'multer'
 import pool, { query, closePool } from './db/pool.js'
 import { saveResume, getResume, deleteResume, getResumeMetadata } from './db/resume.js'
-
+import { saveProfilePhoto, getProfilePhoto } from './db/profilePhoto.js'
 dotenv.config()
 
 // Validate required environment variables
@@ -67,17 +67,19 @@ app.use(cors({
 
 app.use(express.json())
 
-// Multer configuration for resume uploads (memory storage for database)
-const upload = multer({
+// Multer configuration for profile photo uploads
+const profilePhotoUpload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
+    fileSize: 5 * 1024 * 1024, // 5MB limit
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (allowedTypes.includes(file.mimetype)) {
       cb(null, true)
     } else {
-      cb(new Error('Only PDF files are allowed'), false)
+      cb(new Error('Only JPG, PNG, and WebP images are allowed'), false)
     }
   },
 })
@@ -329,6 +331,60 @@ app.put('/api/portfolio', requireAuth, async (req, res) => {
     res.status(500).json({ error: 'Internal server error' })
   }
 })
+// Profile photo upload (admin only)
+app.post('/api/profile-photo', requireAuth, profilePhotoUpload.single('photo'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No photo uploaded' })
+    }
+
+    const { originalname: fileName, mimetype: mimeType, buffer } = req.file
+    const saved = await saveProfilePhoto(req.user.userId, buffer, fileName, mimeType)
+
+    res.json({
+      success: true,
+      message: 'Profile photo uploaded successfully',
+      photo: {
+        id: saved.id,
+        fileName: saved.file_name,
+        fileSize: saved.file_size,
+      },
+    })
+  } catch (err) {
+    console.error('Profile photo upload error:', err)
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'Photo size exceeds 5MB limit' })
+    }
+    res.status(500).json({ error: 'Failed to upload profile photo' })
+  }
+})
+
+// Profile photo display (public)
+app.get('/api/profile-photo', async (req, res) => {
+  try {
+    const photo = await getProfilePhoto()
+
+    if (!photo) {
+      return res.status(404).json({ error: 'No profile photo uploaded yet' })
+    }
+
+    res.setHeader('Content-Type', photo.mime_type)
+    res.setHeader('Cache-Control', 'no-store')
+    res.send(photo.file_data)
+  } catch (err) {
+    console.error('Profile photo fetch error:', err)
+    res.status(500).json({ error: 'Failed to fetch profile photo' })
+  }
+})
+
+
+
+
+
+
+
+
+
 
 // Resume upload (admin only)
 app.post('/api/resume', requireAuth, upload.single('resume'), async (req, res) => {

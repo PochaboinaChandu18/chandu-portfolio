@@ -46,6 +46,15 @@ interface PortfolioData {
     gpa: string
     coursework: string[]
   }
+  educationHistory?: Array<{
+  degree: string
+  field: string
+  institution: string
+  startDate: string
+  endDate: string
+  gpa: string
+  coursework: string[]
+}>
   skills: Array<{
     category: string
     skills: string[]
@@ -90,6 +99,7 @@ const initialData: PortfolioData = {
       'Generative AI Concepts'
     ]
   },
+    educationHistory: [],
   skills: [
     { category: 'Programming and Core Computer Science', skills: ['Python', 'C', 'Data Structures and Algorithms', 'Object-Oriented Programming'] },
     { category: 'AI and Generative AI', skills: ['OpenAI', 'Gemini', 'Large Language Models', 'Prompt Engineering'] },
@@ -377,7 +387,8 @@ const AdminDashboard: React.FC = () => {
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all"
             >
-              <LogOut className="w-4 h-4" />
+             <LogOut className="w-4 h-4" />
+<span>Logout</span>
             </button>
           </div>
         </div>
@@ -425,11 +436,25 @@ const AdminDashboard: React.FC = () => {
               transition={{ duration: 0.3 }}
             >
               {activeTab === 'profile' && <ProfileForm data={data.profile} setData={(newData: any) => setData({ ...data, profile: newData })} />}
-              {activeTab === 'education' && <EducationForm data={data.education} setData={(newData: any) => setData({ ...data, education: newData })} />}
+             {activeTab === 'education' && (
+  <EducationForm
+    data={data.education}
+    setData={(newData: any) => setData({ ...data, education: newData })}
+    history={data.educationHistory ?? []}
+    setHistory={(newHistory: any) => setData({ ...data, educationHistory: newHistory })}
+  />
+)}
               {activeTab === 'skills' && <SkillsForm data={data.skills} setData={(newData: any) => setData({ ...data, skills: newData })} />}
               {activeTab === 'projects' && <ProjectsForm data={data.projects} setData={(newData: any) => setData({ ...data, projects: newData })} />}
               {activeTab === 'certifications' && <CertificationsForm data={data.certifications} setData={(newData: any) => setData({ ...data, certifications: newData })} />}
-              {activeTab === 'interest' && <AreasOfInterestForm data={data.areasOfInterest} />}
+             {activeTab === 'interest' && (
+  <AreasOfInterestForm
+    data={data.areasOfInterest}
+    setData={(newData: string[]) =>
+      setData({ ...data, areasOfInterest: newData })
+    }
+  />
+)}
               {activeTab === 'career' && <CareerObjectiveForm data={data.careerObjective} setData={(newData: string) => setData({ ...data, careerObjective: newData })} />}
               {activeTab === 'resume' && <ResumeForm />}
             </motion.div>
@@ -441,144 +466,360 @@ const AdminDashboard: React.FC = () => {
 }
 
 // Form Components
-const ProfileForm = ({ data, setData }: { data: any; setData: any }) => (
-  <Card glass>
-    <CardContent className="p-8 space-y-6">
-      <h3 className="text-xl font-bold text-white">Profile Information</h3>
-      <div className="grid md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Name</label>
-          <input
-            type="text"
-            value={data.name}
-            onChange={(e) => setData({ ...data, name: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Title</label>
-          <input
-            type="text"
-            value={data.title}
-            onChange={(e) => setData({ ...data, title: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-300 mb-2">Bio</label>
-          <textarea
-            value={data.bio}
-            onChange={(e) => setData({ ...data, bio: e.target.value })}
-            rows={4}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
-          <input
-            type="email"
-            value={data.email}
-            onChange={(e) => setData({ ...data, email: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">GitHub</label>
-          <input
-            type="url"
-            value={data.github}
-            onChange={(e) => setData({ ...data, github: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">LinkedIn</label>
-          <input
-            type="url"
-            value={data.linkedin}
-            onChange={(e) => setData({ ...data, linkedin: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-)
 
-const EducationForm = ({ data, setData }: { data: any; setData: any }) => (
-  <Card glass>
-    <CardContent className="p-8 space-y-6">
-      <h3 className="text-xl font-bold text-white">Education</h3>
-      <div className="grid md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Degree</label>
-          <input
-            type="text"
-            value={data.degree}
-            onChange={(e) => setData({ ...data, degree: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Field</label>
-          <input
-            type="text"
-            value={data.field}
-            onChange={(e) => setData({ ...data, field: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Institution</label>
-          <input
-            type="text"
-            value={data.institution}
-            onChange={(e) => setData({ ...data, institution: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">CGPA</label>
-          <input
-            type="text"
-            value={data.gpa}
-            onChange={(e) => setData({ ...data, gpa: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
-          <input
-            type="text"
-            value={data.startDate}
-            onChange={(e) => setData({ ...data, startDate: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">End Date</label>
-          <input
-            type="text"
-            value={data.endDate}
-            onChange={(e) => setData({ ...data, endDate: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-          />
-        </div>
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-300 mb-2">Relevant Coursework</label>
-          <input
-            type="text"
-            value={data.coursework.join(', ')}
-            onChange={(e) => setData({ ...data, coursework: e.target.value.split(', ') })}
-            className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
-            placeholder="Comma separated list"
-          />
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-)
+const ProfileForm = ({ data, setData }: { data: any; setData: any }) => {
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoLoading, setPhotoLoading] = useState(false)
+  const [photoMessage, setPhotoMessage] = useState('')
+  const photoInputRef = useRef<HTMLInputElement>(null)
 
+  useEffect(() => {
+    let objectUrl: string | null = null
+
+    fetch(`${API_BASE}/profile-photo`)
+      .then((res) => {
+        if (!res.ok) throw new Error('No photo')
+        return res.blob()
+      })
+      .then((blob) => {
+        objectUrl = URL.createObjectURL(blob)
+        setPhotoPreview(objectUrl)
+      })
+      .catch(() => {
+        setPhotoPreview(null)
+      })
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [])
+
+  const handlePhotoUpload = async () => {
+    if (!photoFile) {
+      setPhotoMessage('Please select a photo first.')
+      return
+    }
+
+    if (photoFile.size > 5 * 1024 * 1024) {
+      setPhotoMessage('Photo must be smaller than 5 MB.')
+      return
+    }
+
+    setPhotoLoading(true)
+    setPhotoMessage('')
+
+    try {
+      const formData = new FormData()
+      formData.append('photo', photoFile)
+
+      const res = await fetch(`${API_BASE}/profile-photo`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      })
+
+      const result = await res.json()
+
+      if (!res.ok) {
+        throw new Error(result.error || 'Upload failed')
+      }
+
+      setPhotoMessage('Profile photo uploaded successfully!')
+      setPhotoFile(null)
+
+      if (photoInputRef.current) {
+        photoInputRef.current.value = ''
+      }
+    } catch (error) {
+      setPhotoMessage(
+        error instanceof Error ? error.message : 'Upload failed'
+      )
+    } finally {
+      setPhotoLoading(false)
+    }
+  }
+
+  return (
+    <Card glass>
+      <CardContent className="p-8 space-y-6">
+
+        <div className="space-y-4 p-5 rounded-xl bg-dark-800 border border-white/10">
+          <h4 className="text-lg font-semibold text-white">
+            Profile Photo
+          </h4>
+
+          {photoPreview && (
+            <img
+              src={photoPreview}
+              alt="Profile preview"
+              className="w-32 h-32 rounded-full object-cover border-2 border-primary-500"
+            />
+          )}
+
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+
+              if (file) {
+                setPhotoFile(file)
+                setPhotoPreview(URL.createObjectURL(file))
+                setPhotoMessage('')
+              }
+            }}
+            className="text-gray-300"
+          />
+
+          <button
+            type="button"
+            onClick={handlePhotoUpload}
+            disabled={photoLoading || !photoFile}
+            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold disabled:opacity-50"
+          >
+            {photoLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                Upload Photo
+              </>
+            )}
+          </button>
+
+          {photoMessage && (
+            <p className="text-sm text-gray-300">
+              {photoMessage}
+            </p>
+          )}
+
+          <p className="text-xs text-gray-400">
+            Supported formats: JPG, PNG, WebP. Maximum size: 5 MB.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Name
+            </label>
+            <input
+              type="text"
+              value={data.name}
+              onChange={(e) => setData({ ...data, name: e.target.value })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Title
+            </label>
+            <input
+              type="text"
+              value={data.title}
+              onChange={(e) => setData({ ...data, title: e.target.value })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Bio
+            </label>
+            <textarea
+              value={data.bio}
+              onChange={(e) => setData({ ...data, bio: e.target.value })}
+              rows={4}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Email
+            </label>
+            <input
+              type="email"
+              value={data.email}
+              onChange={(e) => setData({ ...data, email: e.target.value })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              GitHub
+            </label>
+            <input
+              type="url"
+              value={data.github}
+              onChange={(e) => setData({ ...data, github: e.target.value })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              LinkedIn
+            </label>
+            <input
+              type="url"
+              value={data.linkedin}
+              onChange={(e) => setData({ ...data, linkedin: e.target.value })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+            />
+          </div>
+        </div>
+
+      </CardContent>
+    </Card>
+  )
+}
+
+
+const EducationForm = ({
+  data,
+  setData,
+  history,
+  setHistory,
+}: {
+  data: any
+  setData: any
+  history: any[]
+  setHistory: any
+}) => {
+  const emptyEducation = {
+    degree: '',
+    field: '',
+    institution: '',
+    startDate: '',
+    endDate: '',
+    gpa: '',
+    coursework: [],
+  }
+
+  const updateHistory = (index: number, field: string, value: any) => {
+    const updated = history.map((item, i) =>
+      i === index ? { ...item, [field]: value } : item
+    )
+    setHistory(updated)
+  }
+
+  return (
+    <Card glass>
+      <CardContent className="p-8 space-y-6">
+        <h3 className="text-xl font-bold text-white">Education</h3>
+
+        <div className="bg-dark-800/30 rounded-xl p-5 space-y-4">
+          <h4 className="text-lg font-semibold text-primary-400">
+            Primary Education
+          </h4>
+
+          {(['degree', 'field', 'institution', 'gpa', 'startDate', 'endDate'] as const).map((field) => (
+            <div key={field}>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                {field === 'gpa' ? 'CGPA' : field === 'startDate' ? 'Start Date' : field === 'endDate' ? 'End Date' : field.charAt(0).toUpperCase() + field.slice(1)}
+              </label>
+              <input
+                type="text"
+                value={data[field]}
+                onChange={(e) => setData({ ...data, [field]: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+              />
+            </div>
+          ))}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Relevant Coursework
+            </label>
+            <input
+              type="text"
+              value={data.coursework.join(', ')}
+              onChange={(e) => setData({
+                ...data,
+                coursework: e.target.value.split(',').map((item: string) => item.trim()).filter(Boolean),
+              })}
+              className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white"
+              placeholder="Comma separated list"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <h4 className="text-lg font-semibold text-white">
+            Additional Education
+          </h4>
+
+          <button
+            type="button"
+            onClick={() => setHistory([...history, { ...emptyEducation }])}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Education
+          </button>
+        </div>
+
+        {history.map((item, index) => (
+          <div key={index} className="bg-dark-800/30 rounded-xl p-5 space-y-4">
+            <div className="flex justify-between items-center">
+              <h4 className="font-semibold text-primary-400">
+                Education {index + 2}
+              </h4>
+
+              <button
+                type="button"
+                onClick={() => setHistory(history.filter((_, i) => i !== index))}
+                className="flex items-center gap-2 text-red-400 hover:text-red-300"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete
+              </button>
+            </div>
+
+            {(['degree', 'field', 'institution', 'gpa', 'startDate', 'endDate'] as const).map((field) => (
+              <div key={field}>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  {field === 'gpa' ? 'CGPA' : field === 'startDate' ? 'Start Date' : field === 'endDate' ? 'End Date' : field.charAt(0).toUpperCase() + field.slice(1)}
+                </label>
+                <input
+                  type="text"
+                  value={item[field]}
+                  onChange={(e) => updateHistory(index, field, e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white focus:outline-none focus:border-primary-500/50"
+                />
+              </div>
+            ))}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Relevant Coursework
+              </label>
+              <input
+                type="text"
+                value={item.coursework.join(', ')}
+                onChange={(e) => updateHistory(
+                  index,
+                  'coursework',
+                  e.target.value.split(',').map((course: string) => course.trim()).filter(Boolean)
+                )}
+                className="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/10 text-white"
+                placeholder="Comma separated list"
+              />
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
 
 interface SkillCategory {
   category: string
@@ -834,21 +1075,48 @@ const CertificationsForm = ({ data, setData }: { data: Certification[]; setData:
 )
 
 
-const AreasOfInterestForm = ({ data }: { data: string[] }) => (
+
+const AreasOfInterestForm = ({ data, setData }: { data: string[]; setData: (newData: string[]) => void }) => (
   <Card glass>
     <CardContent className="p-8 space-y-6">
       <h3 className="text-xl font-bold text-white mb-4">Areas of Interest</h3>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="space-y-4">
         {data.map((area, index) => (
-          <span key={index} className="px-4 py-2 rounded-xl bg-primary-500/10 text-primary-400 text-sm">
-            {area}
-          </span>
+          <div key={index} className="flex gap-3">
+            <input
+              type="text"
+              value={area}
+              onChange={(e) => {
+                const updated = [...data]
+                updated[index] = e.target.value
+                setData(updated)
+              }}
+              placeholder="Enter area of interest"
+              className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white"
+            />
+            <button
+              type="button"
+              onClick={() => setData(data.filter((_, i) => i !== index))}
+              className="px-4 py-2 rounded-xl bg-red-500/10 text-red-400"
+            >
+              Delete
+            </button>
+          </div>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setData([...data, ''])}
+        className="px-5 py-3 rounded-xl bg-primary-500 text-white"
+      >
+        + Add Interest
+      </button>
     </CardContent>
   </Card>
 )
+
 
 const CareerObjectiveForm = ({ data, setData }: { data: string; setData: any }) => (
   <Card glass>

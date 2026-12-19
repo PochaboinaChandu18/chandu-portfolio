@@ -1,6 +1,6 @@
 import pool from './pool.js'
 import { resumeMigration } from './resume.js'
-
+import { profilePhotoMigration } from './profilePhoto.js'
 const migrations = [
   // Admin users table
   `CREATE TABLE IF NOT EXISTS admin_users (
@@ -21,9 +21,11 @@ const migrations = [
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
   )`,
 
-  // Resume files table
-  resumeMigration,
+ // Resume files table
+resumeMigration,
 
+// Profile photo table
+profilePhotoMigration,
   // Sessions table for connect-pg-simple
   `CREATE TABLE IF NOT EXISTS "session" (
     sid VARCHAR NOT NULL PRIMARY KEY,
