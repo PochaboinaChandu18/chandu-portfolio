@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ExternalLink, Github, ArrowRight, Badge, Layers, Database } from 'lucide-react'
+import { ExternalLink, Github, Badge, Layers, Database } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/Card'
 import { usePortfolioData } from '@/lib/portfolioData.tsx'
@@ -95,14 +95,8 @@ const ProjectCard = React.memo(({ project, index }: { project: any; index: numbe
             </div>
           )}
 
-          {/* Link */}
-          <Link
-            to="#contact"
-            className="mt-auto inline-flex items-center gap-2 text-primary-400 hover:text-primary-300 font-medium transition-colors group-hover:gap-3"
-          >
-            <span>View Project</span>
-            <ArrowRight className={`w-4 h-4 transition-all ${project.technologies.length > 0 ? 'opacity-100 group-hover:translate-x-1' : 'opacity-40'}`} />
-          </Link>
+      
+          
         </CardContent>
       </Card>
     </motion.div>
