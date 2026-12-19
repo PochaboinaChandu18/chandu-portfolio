@@ -1,6 +1,8 @@
-import { Github, Linkedin, GraduationCap, Code, Cpu } from 'lucide-react'
+import { Github, Linkedin, GraduationCap, Code } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { usePortfolioData } from '@/lib/portfolioData.tsx'
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 const HeroSection = () => {
   const { data } = usePortfolioData()
@@ -141,16 +143,17 @@ const HeroSection = () => {
                 <div className="w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-purple-500/20" />
               </motion.div>
 
-              {/* Profile Image Placeholder */}
-              <div className="relative w-56 h-56 sm:w-72 sm:h-72 rounded-full overflow-hidden border-4 border-dark-700 bg-gradient-to-br from-dark-800 to-black shadow-2xl">
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-dark-800 to-black">
-                  <div className="text-center p-6">
-                    <Cpu className="w-16 h-16 mx-auto text-gray-600 mb-3" />
-                    <p className="text-gray-500 text-sm">Profile Photo</p>
-                    <p className="text-gray-600 text-xs mt-1">Upload to replace</p>
-                  </div>
-                </div>
-              </div>
+              {/* Uploaded Profile Photo */}
+<div className="relative w-56 h-56 sm:w-72 sm:h-72 rounded-full overflow-hidden border-4 border-dark-700 bg-gradient-to-br from-dark-800 to-black shadow-2xl">
+  <img
+    src={`${API_BASE}/profile-photo`}
+    alt="Chandu Pochaboina"
+    className="w-full h-full object-cover"
+    onError={(e) => {
+      e.currentTarget.style.display = 'none'
+    }}
+  />
+</div>
 
               {/* Floating Cards */}
               <motion.div
