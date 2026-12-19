@@ -12,6 +12,7 @@ import multer from 'multer'
 import pool, { query, closePool } from './db/pool.js'
 import { saveResume, getResume, deleteResume, getResumeMetadata } from './db/resume.js'
 import { saveProfilePhoto, getProfilePhoto } from './db/profilePhoto.js'
+import { migrate } from './db/migrate.js'
 dotenv.config()
 
 // Validate required environment variables
@@ -521,6 +522,8 @@ process.on('SIGINT', shutdown)
 
 // Start server
 async function start() {
+    await migrate()
+  console.log('Database migrations completed')
   // Test database connection
   try {
     await query('SELECT 1')
